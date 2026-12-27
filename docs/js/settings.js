@@ -29,11 +29,17 @@ function deleteCookie(name) {
  * @param {any} value
  */
 function parseBooleanish(value) {
-    if (!value) { return false; }
+    if (!value) {
+        return false;
+    }
 
     if (typeof value === 'string') {
-        if (value === "true" || value === "1") { return true; }
-        if (value === "false" || value === "0" || value == "") { return false; }
+        if (value === "true" || value === "1") {
+            return true;
+        }
+        if (value === "false" || value === "0" || value == "") {
+            return false;
+        }
     } else if (typeof value === "number") {
         return value > 0;
     }
@@ -292,7 +298,9 @@ const UserSettings = {
         const valueString = String(newValue);
         let valueInt = 2;
 
-        if (valueString === "ON" || valueString === 'true' || valueString === '1') { valueInt = 1; }
+        if (valueString === "ON" || valueString === 'true' || valueString === '1') {
+            valueInt = 1;
+        }
 
         this._reload_button = valueInt;
 
@@ -346,7 +354,9 @@ const UserSettings = {
         this._color_theme = valueInt;
 
         let themeStylesheet = this._theme_urls[valueInt];
-        if (!themeStylesheet) { themeStylesheet = this._theme_urls[THEME_LIGHT]; }
+        if (!themeStylesheet) {
+            themeStylesheet = this._theme_urls[THEME_LIGHT];
+        }
 
         document.getElementById("theme_mode_opt").value = valueInt;
         if (style_tag_cache['color_theme']) {
@@ -382,7 +392,9 @@ const UserSettings = {
 
         document.getElementById("nb_size3").value = valueInt;
         document.getElementById("nb_size3_r").value = valueInt;
-        if (window.pu) { redraw_grid(); }
+        if (window.pu) {
+            redraw_grid();
+        }
     },
     get displaysize() {
         return this._displaysize;
@@ -451,7 +463,9 @@ const UserSettings = {
 
     _panel_shown: false,
     set panel_shown(newValue) {
-        if (newValue === undefined) { newValue = false; }
+        if (newValue === undefined) {
+            newValue = false;
+        }
         this._panel_shown = newValue;
 
         const dropdown = document.getElementById('panel_button');
@@ -468,7 +482,9 @@ const UserSettings = {
 
     _quick_panel_btn: true,
     set quick_panel_button(newValue) {
-        if (newValue === undefined) { newValue = false; }
+        if (newValue === undefined) {
+            newValue = false;
+        }
         this._quick_panel_btn = newValue;
 
         const dropdown = document.getElementById('quick_panel_dropdown');
@@ -523,11 +539,11 @@ const UserSettings = {
         'displaysize'
     ],
 
-    clearSettings: function () {
-        this.can_save.forEach(function (setting) {
+    clearSettings: function() {
+        this.can_save.forEach(function(setting) {
             deleteCookie(setting);
         });
-        this.gridtype_size.forEach(function (setting) {
+        this.gridtype_size.forEach(function(setting) {
             deleteCookie(setting);
         });
         deleteCookie('tab_settings');
@@ -539,24 +555,24 @@ const UserSettings = {
     _settingsLoaded: false,
 
     // Handle saving settings if needed
-    attemptSave: function () {
+    attemptSave: function() {
         if (!this._settingsLoaded) {
             return;
         }
 
-        this.can_save.forEach(function (setting) {
+        this.can_save.forEach(function(setting) {
             setCookie(setting, UserSettings[setting], this._expDate);
         });
-        this.gridtype_size.forEach(function (setting) {
+        this.gridtype_size.forEach(function(setting) {
             setCookie(setting, UserSettings[setting], this._expDate);
         });
         setCookie("tab_settings", JSON.stringify(getValues('mode_choices')), this._expDate);
         // setCookie("different_solution_tab", document.getElementById("multitab_settings_opt").value, this._expDate);
     },
 
-    loadFromCookies: function (load = "others") {
+    loadFromCookies: function(load = "others") {
         if (load === "others") {
-            this.can_save.forEach(function (setting) {
+            this.can_save.forEach(function(setting) {
                 let cookieQuery = getCookie(setting);
                 if (cookieQuery !== null) {
                     UserSettings[setting] = cookieQuery;
@@ -574,7 +590,7 @@ const UserSettings = {
 
             this._settingsLoaded = true;
         } else {
-            this.gridtype_size.forEach(function (setting) {
+            this.gridtype_size.forEach(function(setting) {
                 let cookieValue = getCookie(setting);
                 if (cookieValue !== null) {
                     UserSettings[setting] = cookieValue;

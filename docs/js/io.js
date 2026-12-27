@@ -10,7 +10,7 @@ class IO {
      *
      * @param {string} loadUrl URL to attempt to parse for puzzle data.
      */
-    getPuzzleDataFromUrl = function (loadUrl) {
+    getPuzzleDataFromUrl = function(loadUrl) {
         const urlAsUrl = new URL(loadUrl);
         let puzzleData;
 

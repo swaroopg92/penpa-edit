@@ -837,7 +837,11 @@ const PenpaText = {
         lb_settings_surface_second_orange: {EN: 'Orange', JP: '橙', ZH: '橙'},
         lb_settings_surface_second_purple: {EN: 'Purple', JP: '紫', ZH: '紫'},
         lb_settings_surface_second_brown: {EN: 'Brown', JP: '茶', ZH: '棕'},
-        lb_settings_warn_long_links: {EN: 'Warn on Very Long Links', JP: '非常に長いリンクについて警告してください', ZH: '警告：关于非常长的链接'},
+        lb_settings_warn_long_links: {
+            EN: 'Warn on Very Long Links',
+            JP: '非常に長いリンクについて警告してください',
+            ZH: '警告：关于非常长的链接'
+        },
         lb_settings_tools: {EN: 'Tools', JP: '機能', ZH: '工具'},
         lb_settings_custom_colors: {EN: 'Custom Colors (Beta):', JP: '色の設定', ZH: '自定义颜色'},
         lb_settings_floating_panel: {EN: 'Floating Panel:', JP: 'パネル', ZH: '浮窗面板'},
