@@ -280,7 +280,9 @@ const UserSettings = {
         const valueString = String(newValue);
         let valueInt = 2;
 
-        if (valueString === "ON" || valueString === 'true' || valueString === '1') { valueInt = 1; }
+        if (valueString === "ON" || valueString === 'true' || valueString === '1') {
+            valueInt = 1;
+        }
 
         this._reload_button = valueInt;
 
@@ -334,7 +336,9 @@ const UserSettings = {
         this._color_theme = valueInt;
 
         let themeStylesheet = this._theme_urls[valueInt];
-        if (!themeStylesheet) { themeStylesheet = this._theme_urls[THEME_LIGHT]; }
+        if (!themeStylesheet) {
+            themeStylesheet = this._theme_urls[THEME_LIGHT];
+        }
 
         document.getElementById("theme_mode_opt").value = valueInt;
         if (style_tag_cache['color_theme']) {
@@ -370,7 +374,9 @@ const UserSettings = {
 
         document.getElementById("nb_size3").value = valueInt;
         document.getElementById("nb_size3_r").value = valueInt;
-        if (window.pu) { redraw_grid(); }
+        if (window.pu) {
+            redraw_grid();
+        }
     },
     get displaysize() {
         return this._displaysize;
@@ -410,10 +416,14 @@ const UserSettings = {
 
     _shorten_links: false,
     set shorten_links(newValue) {
-        if (newValue === undefined) { newValue = false; }
+        if (newValue === undefined) {
+            newValue = false;
+        }
         // [ZW] Not sure how this is happening but a value of "false" can get stored in
         // the settings which is interpreted as true
-        if (newValue === "false") { newValue = false; }
+        if (newValue === "false") {
+            newValue = false;
+        }
         this._shorten_links = newValue;
 
         document.getElementById("shorten_links_dropdown").value = newValue ? 1 : 0;
@@ -426,7 +436,9 @@ const UserSettings = {
 
     _panel_shown: false,
     set panel_shown(newValue) {
-        if (newValue === undefined) { newValue = false; }
+        if (newValue === undefined) {
+            newValue = false;
+        }
         this._panel_shown = newValue;
 
         const dropdown = document.getElementById('panel_button');
@@ -443,7 +455,9 @@ const UserSettings = {
 
     _quick_panel_btn: true,
     set quick_panel_button(newValue) {
-        if (newValue === undefined) { newValue = false; }
+        if (newValue === undefined) {
+            newValue = false;
+        }
         this._quick_panel_btn = newValue;
 
         const dropdown = document.getElementById('quick_panel_dropdown');
@@ -460,7 +474,7 @@ const UserSettings = {
     get quick_panel_button() {
         return this._quick_panel_btn;
     },
-    
+
     _resize_whitespace: false,
     set resize_whitespace(newValue) {
         const button = document.getElementById("resize_whitespace_button");
