@@ -3523,7 +3523,7 @@ function decode_puzzlink(url) {
             pu = new Puzzle_square(cols, rows, size);
             setupProblem(pu, "combi");
 
-            const nagare_map = { 1: 3, 2: 7, 3: 1, 4: 5 };
+            const nagare_map = {1: 3, 2: 7, 3: 1, 4: 5};
             info_number = puzzlink_pu.decodeNumber10();
             for (var i in info_number) {
                 row_ind = parseInt(i / cols);
@@ -3598,7 +3598,7 @@ function decode_puzzlink(url) {
             pu = new Puzzle_square(cols, rows, size);
             setupProblem(pu, "combi");
 
-            const tatamibari_map = { 1: 2, 2: 1, 3: 5 };
+            const tatamibari_map = {1: 2, 2: 1, 3: 5};
             info_number = puzzlink_pu.decodeNumber4();
             for (i in info_number) {
                 number = info_number[i];
@@ -3628,7 +3628,7 @@ function decode_puzzlink(url) {
             setupProblem(pu, "combi");
 
             // Decode URL
-            const voxas_map = { 2: 2, 3: 5, 4: 1 };
+            const voxas_map = {2: 2, 3: 5, 4: 1};
             info_number = puzzlink_pu.decodeNumber4();
             for (var i in info_number) {
                 info_number[i]++;
