@@ -1,4 +1,7 @@
 ## History
+* 2026/12/XX ver 3.2.5
+    * Automatic language detection based on browser setting
+    * More Puzzlink parsers
 * 2026/06/02 ver 3.2.4
     * Cage mode in all grid types except cairo pentagonal
     * Bug fixes and code improvement
