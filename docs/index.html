@@ -80,11 +80,7 @@
     <!-- local libs -->
     <script type="text/javascript">
         let library_sources = [
-            "./js/libs/localforage.min.js",
-            "./js/libs/md5.min.js",
-            "./js/libs/sweetalert2@11.js",
-            "./js/libs/jquery-3.7.0.min.js",
-            "./js/libs/purify.min.js",
+            "./js/libs/bundle.min.js",
             "./js/libs/CanvasRenderingContext2D.ext.js",
             "./js/libs/encoding.js",
             "./js/libs/vanillaSelectBox.js",
@@ -123,6 +119,7 @@
             "./js/class_uniform.js",
             "./js/class_panel.js",
             "./js/style.js",
+            "./js/io.js",
             "./js/general.js",
             "./js/customcolor.js",
             "./js/translate.js"
@@ -756,7 +753,8 @@
                 <div id="orientation_button" style="display:none;">
                     <span>
                         <label class="label_mode tooltip" id="style_txt_rot">Orientation:<span id="style_text_rot"
-                                                                                     class="tooltiptext">Choose one
+                                                                                               class="tooltiptext">Choose
+                            one
                             orientation</span></label>
                     </span>
                     <input type="radio" name="orientation_button" value="R" id="rot_R" checked="checked">
@@ -1190,7 +1188,9 @@
             <input type="checkbox" name="save_undo" id="save_undo"><br/>
             <label class="label_nb" for="auto_shorten_chk" id="auto_shorten_chk_lb">Automatically Shorten with
                 TinyURL</label>
-            <input type="checkbox" name="auto_shorten_chk" id="auto_shorten_chk"/>
+            <input type="checkbox" name="auto_shorten_chk" id="auto_shorten_chk"/><br/>
+            <label class="label_nb" for="warn_long_links_chk" id="warn_long_links_chk_lb">Warn on Very Long Links</label>
+            <input type="checkbox" name="warn_long_links_chk" id="warn_long_links_chk" checked />
         </div>
         <div class="nb_button">
             <input type="button" id="address_edit" value="Editing URL"/>
@@ -1544,7 +1544,9 @@
                 Non-Square Check</label></span>
             <input type="checkbox" name="sudokuIgnoreNotSquare" id="sudokuIgnoreNotSquare">
         </div>
-        <div id="sudokuIOFail" class="is_hidden error_msg">Error: it contains non-alpha-numeric characters</div>
+        <div id="sudokuIOFail" class="is_hidden error_msg">Error: it contains non-alphanumeric characters</div>
+        <div id="sudokuIOFailNonPerfect" class="is_hidden error_msg">Error: Number of digits is not a perfect square
+        </div>
         <div class="nb_button">
             <input type="button" id="load_input" value="Import Sudoku" onclick="import_sudoku();"/>
             <input type="button" id="export_input" value="Export Sudoku" onclick="export_sudoku();"/>
@@ -1754,6 +1756,17 @@
                         <select id="shorten_links_dropdown">
                             <option value="1" class="lb_generic_on">ON</option>
                             <option value="0" selected class="lb_generic_off">OFF</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label id="lb_settings_warn_long_links">Warn on Very Long Links:</label>
+                    </td>
+                    <td>
+                        <select id="warn_long_links_dropdown">
+                            <option value="1" selected class="lb_generic_on">ON</option>
+                            <option value="0" class="lb_generic_off">OFF</option>
                         </select>
                     </td>
                 </tr>
@@ -2017,7 +2030,8 @@
     </div>
 </div>
 <script type="text/javascript">
-    script_sources = ["./js/libs/easytimer.min.js",
+    script_sources = [
+        "./js/libs/timerbundle.min.js",
         "./js/timer.js",
         "./js/conversion.js"
     ];
