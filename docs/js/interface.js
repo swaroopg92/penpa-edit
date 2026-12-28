@@ -96,7 +96,13 @@ const PenpaUI = {
         for (var i = 0; i < PenpaText.modes.EN.length; i++) {
             var option = document.createElement("option");
             option.value = PenpaText.modes.EN[i];
-            option.text = PenpaText.modes[UserSettings.app_language][i];
+
+            // I think for already created puzzle links, the state of app_language is null in some instances, probably need to fix it better, but for now, i added a null check and otherwise it defaults to EN
+            if (UserSettings.app_language) {
+                option.text = PenpaText.modes[UserSettings.app_language][i];
+            } else {
+                option.text = PenpaText.modes['EN'][i];
+            }
 
             if (UserSettings.tab_settings) {
                 // Load the author defined tab settings if any
