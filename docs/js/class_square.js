@@ -253,6 +253,7 @@ class Puzzle_square extends Puzzle {
                 switch (this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0]) {
                     case "tents":
                     case "linex":
+                    case "linedir":
                     case "yajilin":
                     case "akari":
                         type = [0, 2, 3];
@@ -576,6 +577,29 @@ class Puzzle_square extends Puzzle {
             }
         }
         this.redraw();
+    }
+
+    direction_loop4(x, y, x0, y0) {
+        var angle = Math.atan2(y - y0, x - x0) * 360 / 2 / Math.PI + 180;
+        if (this.reflect[0] === -1) {
+            angle = (180 - angle + 360) % 360;
+        }
+        if (this.reflect[1] === -1) {
+            angle = (360 - angle + 360) % 360;
+        }
+        angle = (angle - this.theta + 360) % 360;
+        angle -= 180;
+        var a;
+        if ((angle >= -225 && angle < -135) || (angle >= 135 && angle < 225)) {
+            a = 2;
+        } else if ((angle >= -135 && angle < -45) || (angle >= 225 && angle < 315)) {
+            a = 0;
+        } else if ((angle >= -45 && angle < 45) || (angle >= 315 && angle < 405)) {
+            a = 3;
+        } else if (angle >= 45 && angle <= 135) {
+            a = 1;
+        }
+        return a;
     }
 
     direction_arrow8(x, y, x0, y0) {
@@ -1442,6 +1466,12 @@ class Puzzle_square extends Puzzle {
         }
     }
 
+    // Angle of a number orientation (upstream Penpa 3.2.4): R (none) UR U UL L DL D DR
+    orientation_angle(direction) {
+        let angles = { UR: -Math.PI / 4, U: -Math.PI / 2, UL: -Math.PI * 3 / 4, L: Math.PI, DL: Math.PI * 3 / 4, D: Math.PI / 2, DR: Math.PI / 4 };
+        return angles[direction] || 0;
+    }
+
     draw_number(pu) {
         /*number*/
         var p_x, p_y, factor;
@@ -1459,6 +1489,13 @@ class Puzzle_square extends Puzzle {
                 factor = 1;
             } else {
                 factor = 0;
+            }
+            if (this[pu].number[i][3]) {
+                // turned number (upstream Penpa 3.2.4); the arrow of an arrow number turns too
+                this.ctx.save();
+                this.ctx.translate(p_x, p_y);
+                this.ctx.rotate(this.orientation_angle(this[pu].number[i][3]));
+                this.ctx.translate(-p_x, -p_y);
             }
             switch (this[pu].number[i][2]) {
                 case "1": //normal
@@ -1631,6 +1668,9 @@ class Puzzle_square extends Puzzle {
                     this.ctx.text(this[pu].number[i][0], p_x - 0.2 * this.size, p_y);
                     break;
             }
+            if (this[pu].number[i][3]) {
+                this.ctx.restore();
+            }
         }
 
         for (var i in this[pu].numberS) {
@@ -1649,9 +1689,18 @@ class Puzzle_square extends Puzzle {
             }
             if (true) { //(this[pu].numberS[i][0].length <= 2 ){
                 if (this.point[i]) {
+                    if (this[pu].numberS[i][2]) {
+                        this.ctx.save();
+                        this.ctx.translate(this.point[i].x, this.point[i].y);
+                        this.ctx.rotate(this.orientation_angle(this[pu].numberS[i][2]));
+                        this.ctx.translate(-this.point[i].x, -this.point[i].y);
+                    }
                     set_font_style(this.ctx, 0.32 * this.size.toString(10), this[pu].numberS[i][1]);
                     this.ctx.textAlign = "center";
                     this.ctx.text(this[pu].numberS[i][0], this.point[i].x, this.point[i].y + 0.03 * this.size, this.size * 0.48);
+                    if (this[pu].numberS[i][2]) {
+                        this.ctx.restore();
+                    }
                 }
                 //}else{
                 //  set_font_style(this.ctx,0.28*this.size.toString(10),this[pu].numberS[i][1]);

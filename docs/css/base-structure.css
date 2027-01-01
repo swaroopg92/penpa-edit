@@ -590,6 +590,42 @@ hr.newgridhrline {
     font-size: 16px;
 }
 
+/* Number orientation buttons (upstream Penpa 3.2.4, LMI 2026-12-30) */
+.rotate_up {
+    transform: rotate(-90deg);
+    display: inline-block;
+}
+
+.rotate_up_r {
+    transform: rotate(-45deg);
+    display: inline-block;
+}
+
+.rotate_up_l {
+    transform: rotate(-135deg);
+    display: inline-block;
+}
+
+.rotate_down {
+    transform: rotate(90deg);
+    display: inline-block;
+}
+
+.rotate_down_l {
+    transform: rotate(135deg);
+    display: inline-block;
+}
+
+.rotate_down_r {
+    transform: rotate(45deg);
+    display: inline-block;
+}
+
+.rotate_left {
+    transform: rotate(180deg);
+    display: inline-block;
+}
+
 #ms1_degital {
     font-size: 18px;
 }
@@ -794,6 +830,52 @@ body textarea {
 
 #close-float-panel:hover {
     opacity: .6;
+}
+
+/* LMI (2026-12-28): the Expo submit box. A cross like the panel's instead of a Close button; Submit the one main
+   button (the v2 orange, #f2700a, with v2's dark text); Submit as Example a small link under the row */
+#closeBtn_save4 {
+    border: 0;
+    color: inherit;
+    background: transparent;
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    z-index: 1;   /* above the title bar (.modal-header, absolute) */
+    margin: 0;
+    padding: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    line-height: 1.5rem;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+#closeBtn_save4:hover {
+    opacity: .6;
+}
+
+.nb_button input#submit_portal {
+    background: #f2700a;
+    border: 1px solid #f2700a;
+    color: #1c1b1b;
+    font-weight: bold;
+}
+
+.nb_example {
+    text-align: center;
+    margin-top: 4px;
+}
+
+#submit_portal_ex {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font-size: .85em;
+    text-decoration: underline;
+    cursor: pointer;
+    opacity: .8;
 }
 
 #float-key {
@@ -1243,7 +1325,8 @@ input[type=number] {
     margin-left: -15px;
 }
 
-#style_text.tooltiptext {
+#style_text.tooltiptext,
+#style_text_rot.tooltiptext {
     width: 90px;
     margin-left: -15px;
 }
@@ -1294,7 +1377,8 @@ input[type=number] {
     left: 5%;
 }
 
-#style_text.tooltiptext::after {
+#style_text.tooltiptext::after,
+#style_text_rot.tooltiptext::after {
     left: 15%;
 }
 

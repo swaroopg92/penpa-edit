@@ -60,6 +60,7 @@ class Puzzle {
         // Drawing position
         this.mouse_mode = "";
         this.mouse_click = 0; // 0 for left, 2 for right
+        this.mouse_click_last = 0; // button of the last press, kept after the release (linedir right-drag arrows)
         this.selection = [];
         this.cageselection = [];
         this.last = -1;
@@ -2324,6 +2325,8 @@ class Puzzle {
             this.subsymbolmode(this.mode[this.mode.qa].symbol[0]);
         } else if (this.mode[this.mode.qa].edit_mode === "combi") {
             this.subcombimode(this.mode[this.mode.qa].combi[0]);
+        } else if (this.mode[this.mode.qa].edit_mode === "number") {
+            this.set_orientation(this.mode[this.mode.qa].number[2] || "R");
         }
         if ((UserSettings.custom_colors_on) && ((this.gridtype === "square" || this.gridtype === "sudoku" || this.gridtype === "kakuro" || this.gridtype === "hex")) &&
             (mode === "line" || mode === "lineE" || mode === "wall" || mode === "surface" || mode === "cage" || mode === "special" || mode === "symbol")) {
@@ -2344,6 +2347,10 @@ class Puzzle {
             let isNumberS = ["3", "9", "11"].includes(pu.mode[pu.mode.qa][pu.mode[pu.mode.qa].edit_mode][0])
             let enableLoadButton = (!isNumberS && pu[pu.mode.qa].number[pu.cursol]) || (isNumberS && pu[pu.mode.qa].numberS[pu.cursolS]);
             document.getElementById("closeBtn_input3").disabled = !enableLoadButton;
+            // only square grids draw turned numbers (class_square.js); upstream hides the buttons per grid type instead
+            if (["square", "sudoku", "kakuro"].includes(this.gridtype)) {
+                document.getElementById("orientation_button").style.display = "block";
+            }
         }
         this.redraw();
     }
@@ -2542,6 +2549,15 @@ class Puzzle {
         }
     }
 
+    // Number orientation (upstream Penpa 3.2.4): kept as the 3rd value of the number mode, stored on each number typed
+    set_orientation(direction) {
+        let input_name = "rot_" + direction;
+        if (document.getElementById(input_name)) {
+            document.getElementById(input_name).checked = true;
+            this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][2] = direction;
+        }
+    }
+
     subsymbolmode(mode) {
         this.mode[this.mode.qa].symbol[0] = mode;
         document.getElementById("symmode_content").innerHTML = mode;
@@ -2620,6 +2636,7 @@ class Puzzle {
             switch (mode) {
                 case "linex":
                 case "lineox":
+                case "linedir":
                 case "edgex":
                 case "edgexoi":
                 case "yajilin":
@@ -2674,6 +2691,7 @@ class Puzzle {
         document.getElementById('style_cage').style.display = 'none';
         document.getElementById('style_combi').style.display = 'none';
         document.getElementById('style_sudoku').style.display = 'none';
+        document.getElementById('orientation_button').style.display = 'none';
     }
 
     reset_selectedmode() {
@@ -3630,10 +3648,14 @@ class Puzzle {
                 }
             }
 
-            if (document.getElementById("sol_number").checked === true || checkall) {
+            if (document.getElementById("sol_number").checked === true || document.getElementById("sol_numbernormal").checked === true || checkall) {
+                // LMI option: only Normal numbers count, so pencil marks (Centre = M, S, L, candidates) never block a solve
+                let normal_only = document.getElementById("sol_numbernormal").checked === true;
                 for (var i in this[pu].number) {
                     if (this["pu_q"].number[i] && this["pu_q"].number[i][1] === 1 && (this["pu_q"].number[i][2] === "1" || this["pu_q"].number[i][2] === "10")) {
                         // (Black) and (Normal or L) in Problem mode then ignore
+                    } else if (normal_only && this[pu].number[i][2] !== "1") {
+                        // not Normal: ignore
                     } else {
                         // Sudoku only one number and multiple digits in same cell should not be considered, this is for single digit obtained from candidate submode
                         if (this[pu].number[i][2] === "7") {
@@ -8442,6 +8464,7 @@ class Puzzle {
         // var str_replace = ["+-=*", "＋－＝＊"];
         // if (str_replace[0].indexOf(key) != -1) { key = str_replace[1][str_replace[0].indexOf(key)]; }
         if (this.mode[this.mode.qa].edit_mode === "number") {
+            let orientation = this.mode[this.mode.qa].number[2] && this.mode[this.mode.qa].number[2] !== "R" ? [this.mode[this.mode.qa].number[2]] : [];
             switch (this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0]) {
                 case "1":
                     // If the there are corner or sides present then get rid of them
@@ -8480,7 +8503,7 @@ class Puzzle {
                         // It enters for first entry in a cell and then for alphabets or special characters i.e. non numbers
                         number = key;
                     }
-                    this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0]];
+                    this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0], ...orientation];
                     this.record_replay("number", this.cursol);
                     break;
                 case "2": // Arrow
@@ -8506,7 +8529,7 @@ class Puzzle {
                     } else {
                         number = key;
                     }
-                    this[this.mode.qa].number[this.cursol] = [number + arrow, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0]];
+                    this[this.mode.qa].number[this.cursol] = [number + arrow, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0], ...orientation];
                     this.record_replay("number", this.cursol);
                     break;
                 case "3": // 1/4, corner
@@ -8518,7 +8541,7 @@ class Puzzle {
                         con = "";
                     }
                     number = con + key;
-                    this[this.mode.qa].numberS[this.cursolS] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1]];
+                    this[this.mode.qa].numberS[this.cursolS] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], ...orientation];
                     this.record_replay("numberS", this.cursolS);
                     break;
                 case "4": //tapa
@@ -8541,7 +8564,7 @@ class Puzzle {
                     } else { // Overwrite if arrow
                         number = key;
                     }
-                    this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0]];
+                    this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0], ...orientation];
                     this.record_replay("number", this.cursol);
                     break;
                 case "5": // Small
@@ -8553,7 +8576,7 @@ class Puzzle {
                     if (con.length < 10) {
                         this.record("number", this.cursol);
                         number = con + key;
-                        this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0]];
+                        this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0], ...orientation];
                         this.record_replay("number", this.cursol);
                     }
                     break;
@@ -8566,7 +8589,7 @@ class Puzzle {
                     if (con.length < 10) {
                         this.record("number", this.cursol);
                         number = con + key;
-                        this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0]];
+                        this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0], ...orientation];
                         this.record_replay("number", this.cursol);
                     }
                     break;
@@ -8579,7 +8602,7 @@ class Puzzle {
                     if (con.length < 10) {
                         this.record("number", this.cursol);
                         number = con + key;
-                        this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0]];
+                        this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0], ...orientation];
                         this.record_replay("number", this.cursol);
                     }
                     break;
@@ -8592,7 +8615,7 @@ class Puzzle {
                             con = "";
                         }
                         number = this.onofftext(9, key, con);
-                        this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0]];
+                        this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0], ...orientation];
                         this.record_replay("number", this.cursol);
                     }
                     break;
@@ -8605,7 +8628,7 @@ class Puzzle {
                     if (con.length < 50) {
                         this.record("number", this.cursol);
                         number = con + key;
-                        this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0]];
+                        this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0], ...orientation];
                         this.record_replay("number", this.cursol);
                     }
                     break;
@@ -8618,7 +8641,7 @@ class Puzzle {
                         con = "";
                     }
                     number = con + key;
-                    this[this.mode.qa].numberS[corner_cursor] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1]];
+                    this[this.mode.qa].numberS[corner_cursor] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], ...orientation];
                     this.record_replay("numberS", corner_cursor);
                     break;
             }
@@ -10012,7 +10035,8 @@ class Puzzle {
                 } else {
                     number = con + "_" + arrowdirection;
                 }
-                this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], "2"];
+                let orientation = this.mode[this.mode.qa].number[2] && this.mode[this.mode.qa].number[2] !== "R" ? [this.mode[this.mode.qa].number[2]] : [];
+                this[this.mode.qa].number[this.cursol] = [number, this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][1], "2", ...orientation];
                 this.record_replay("number", this.cursol);
                 this.drawing = false;
                 this.last = -1;
@@ -10819,6 +10843,7 @@ class Puzzle {
         switch (this.mode[this.mode.qa][this.mode[this.mode.qa].edit_mode][0]) {
             case "linex":
             case "edgex":
+            case "linedir":
                 if (this.mouse_click === 2 || this.ondown_key === "touchstart") {
                     num = this.coord_p_edgex(x, y, 0.3);
                 } else {
@@ -10850,6 +10875,13 @@ class Puzzle {
                         this.re_combi_cross_downright(num);
                     } else {
                         this.re_combi_linex(num);
+                    }
+                    break;
+                case "linedir":
+                    if (this.ondown_key === "touchstart") {
+                        this.re_combi_linedir_downright(x, y, num);
+                    } else {
+                        this.re_combi_linedir(num);
                     }
                     break;
                 case "lineox":
@@ -10938,6 +10970,9 @@ class Puzzle {
                 case "linex":
                     this.re_combi_cross_downright(num);
                     break;
+                case "linedir":
+                    this.re_combi_linedir_downright(x, y, num);
+                    break;
                 case "edgex":
                 case "edgexoi":
                     this.re_combi_cross_downright(num, "lineE");
@@ -10983,6 +11018,9 @@ class Puzzle {
                     break;
                 case "linex":
                     this.re_combi_linex_move(num);
+                    break;
+                case "linedir":
+                    this.re_combi_linedir_move(x, y, num);
                     break;
                 case "lineox":
                     this.re_combi_lineox_move(num);
@@ -11042,6 +11080,9 @@ class Puzzle {
                 case "doublemines":
                 case "magnets":
                     this.drawing_mode = -1;
+                    break;
+                case "linedir":
+                    this.re_combi_linedir_up(x, y, num);
                     break;
                 case "edgesub":
                     this.drawing_mode = -1;
@@ -11290,6 +11331,206 @@ class Puzzle {
             }
             this.redraw();
         }
+    }
+
+    // linedir (directed loop) from upstream Penpa 3.1.3 (62524b99, 9ed11de6), LMI 2026-12-30
+    re_combi_linedir(num) {
+        this.drawing_mode = 100;
+        this.first = num;
+        this.last = num;
+    }
+
+    re_combi_linedir_move(x, y, num) {
+        let leftdir = [5, "inequality", 2];
+        let rightdir = [7, "inequality", 2];
+        let updir = [6, "inequality", 2];
+        let downdir = [8, "inequality", 2];
+        let horizontal = (this.point[num].type === 2);
+        let vertical = (this.point[num].type === 3);
+        let center = (this.point[num].type === 0);
+        let drawing_modes = [50, 52, 53, 54, 55, 56];
+
+        if (this.drawing_mode != -1 &&
+            this.mouse_click !== 2 &&
+            center) {
+            // Left click and drag or touchdown and drag
+            let line_style = 3;
+            let array;
+            if (this.point[num].adjacent.indexOf(parseInt(this.last)) != -1) {
+                array = "line";
+                var key = (Math.min(num, this.last)).toString() + "," + (Math.max(num, this.last)).toString();
+                this.re_line(array, key, line_style);
+            }
+            this.last = num;
+            this.redraw();
+        } else if ((horizontal || vertical) && (this.ondown_key === "mousedown")) {
+            // Modes
+            // 56 - insert cross
+            // 55 - delete cross and Insert updir
+            // 54 - delete updir and insert downdir
+            // 53 - delete cross and insert leftdir
+            // 52 - delete leftdir and insert rightdir
+            // 50 - delete last symbol
+            if (this.drawing_mode == 56) {
+                if (!this[this.mode.qa].symbol[num] && !this[this.mode.qa].line[num]) { // Insert cross
+                    this.record("line", num);
+                    this[this.mode.qa].line[num] = 98;
+                    this.record_replay("line", num);
+                }
+            } else if (this.drawing_mode == 50) {
+                if (this[this.mode.qa].line[num] === 98) { // Remove Cross
+                    this.record("line", num);
+                    delete this[this.mode.qa].line[num];
+                    this.record_replay("line", num);
+                } else if (this[this.mode.qa].symbol[num]) { // Remove Symbol
+                    this.record("symbol", num);
+                    delete this[this.mode.qa].symbol[num];
+                    this.record_replay("symbol", num);
+                }
+            }
+            this.redraw();
+        }
+    }
+
+    re_combi_linedir_downright(x, y, num) {
+        let leftdir = [5, "inequality", 2];
+        let rightdir = [7, "inequality", 2];
+        let updir = [6, "inequality", 2];
+        let downdir = [8, "inequality", 2];
+        let horizontal = (this.point[num].type === 2);
+        let vertical = (this.point[num].type === 3);
+
+        if (horizontal) {
+            if (!this[this.mode.qa].line[num] && !this[this.mode.qa].symbol[num]) { // Insert cross
+                this.record("line", num);
+                this[this.mode.qa].line[num] = 98;
+                this.record_replay("line", num);
+                this.drawing_mode = 56;
+            } else if (this[this.mode.qa].line[num] === 98) { // Remove Cross
+                this.record("line", num);
+                delete this[this.mode.qa].line[num];
+                this.record_replay("line", num);
+                this.record("symbol", num);
+                this[this.mode.qa].symbol[num] = updir;
+                this.record_replay("symbol", num);
+                this.drawing_mode = 55;
+            } else if (this[this.mode.qa].symbol[num][0] === updir[0]) { // symbol in other direction
+                this.record("symbol", num);
+                this[this.mode.qa].symbol[num] = downdir;
+                this.record_replay("symbol", num);
+                this.drawing_mode = 54;
+            } else { // Remove symbol
+                this.record("symbol", num);
+                delete this[this.mode.qa].symbol[num];
+                this.record_replay("symbol", num);
+                this.drawing_mode = 50;
+            }
+        } else if (vertical) {
+            if (!this[this.mode.qa].line[num] && !this[this.mode.qa].symbol[num]) { // Insert cross
+                this.record("line", num);
+                this[this.mode.qa].line[num] = 98;
+                this.record_replay("line", num);
+                this.drawing_mode = 56;
+            } else if (this[this.mode.qa].line[num] === 98) { // Remove Cross
+                this.record("line", num);
+                delete this[this.mode.qa].line[num];
+                this.record_replay("line", num);
+                this.record("symbol", num);
+                this[this.mode.qa].symbol[num] = leftdir;
+                this.record_replay("symbol", num);
+                this.drawing_mode = 53;
+            } else if (this[this.mode.qa].symbol[num][0] === leftdir[0]) { // Symbol in other direction
+                this.record("symbol", num);
+                this[this.mode.qa].symbol[num] = rightdir;
+                this.record_replay("symbol", num);
+                this.drawing_mode = 52;
+            } else { // Remove symbol
+                this.record("symbol", num);
+                delete this[this.mode.qa].symbol[num];
+                this.record_replay("symbol", num);
+                this.drawing_mode = 50;
+            }
+        } else {
+            this.drawing_mode = 100;
+            this.first = num;
+            this.last = num;
+            this.lastx = x;
+            this.lasty = y;
+        }
+        this.redraw();
+    }
+
+    re_combi_linedir_up(x, y, num) {
+        // This feature is only for laptop
+        // Right click drag from center of cell in the direction and will put a directed symbol on the edge
+        if (this.drawing_mode == 100 &&
+            this.mouse_click_last == 2 &&
+            this.lastx != -1 &&
+            this.lasty != -1) {
+            let leftdir = [5, "inequality", 2];
+            let rightdir = [7, "inequality", 2];
+            let updir = [6, "inequality", 2];
+            let downdir = [8, "inequality", 2];
+
+            // for mouse right click drag/move
+            let arrowdirection = -1;
+
+            // get direction of the mouse drag/move
+            if ((x - this.lastx) ** 2 + (y - this.lasty) ** 2 > (0.3 * this.size) ** 2) {
+                arrowdirection = this.direction_loop4(x, y, this.lastx, this.lasty);
+            }
+
+            // 3 - right
+            // 2 - left
+            // 1 - down
+            // 0 - up
+            if (arrowdirection !== -1) {
+                // neighbor - up down left right
+                let side = this.point[this.last].neighbor[arrowdirection];
+                let arrowdir;
+                switch (arrowdirection) {
+                    case 0:
+                        arrowdir = updir;
+                        break;
+                    case 1:
+                        arrowdir = downdir;
+                        break;
+                    case 2:
+                        arrowdir = leftdir;
+                        break;
+                    case 3:
+                        arrowdir = rightdir;
+                        break;
+                }
+                if (!this[this.mode.qa].line[side] && !this[this.mode.qa].symbol[side]) { // Insert symbol
+                    this.record("symbol", side);
+                    this[this.mode.qa].symbol[side] = arrowdir;
+                    this.record_replay("symbol", side);
+                } else if (this[this.mode.qa].line[side]) { // If cross, delete cross and insert symbol
+                    this.record("line", side);
+                    delete this[this.mode.qa].line[side];
+                    this.record_replay("line", side);
+                    this.record("symbol", side);
+                    this[this.mode.qa].symbol[side] = arrowdir;
+                    this.record_replay("symbol", side);
+                } else if (this[this.mode.qa].symbol[side]) { // If symbol in wrong direction, update symbol
+                    if (this[this.mode.qa].symbol[side][0] !== arrowdir[0]) {
+                        this.record("symbol", side);
+                        this[this.mode.qa].symbol[side] = arrowdir;
+                        this.record_replay("symbol", side);
+                    } else {
+                        this.record("symbol", side);
+                        delete this[this.mode.qa].symbol[side];
+                        this.record_replay("symbol", side);
+                    }
+                }
+                this.redraw();
+            }
+        }
+        this.drawing_mode = -1;
+        this.last = -1;
+        this.lastx = -1;
+        this.lasty = -1;
     }
 
     re_combi_lineox(num) {
@@ -13110,7 +13351,7 @@ class Puzzle {
                             if (rating_result.isConfirmed) {
                                 submit_ratings_feedback(rating_result.value, document.getElementById('swal-feedback-2').value);
                                 if (pu.puzzle_info.ppid) {
-                                    const redirect = `Click <a href='/expo/?ppid=${pu.puzzle_info.ppid}#timing-replay'>here</a> to proceed to Expo Leaderboard`;
+                                    const redirect = `Click <a href='${typeof lmiExpoUrl === 'function' ? lmiExpoUrl(pu.puzzle_info.ppid, 'times') : '/expo/?ppid=' + pu.puzzle_info.ppid + '#timing-replay'}'>here</a> to proceed to Expo Leaderboard`;
                                     Swal.fire({
                                         html: `<h3 class="info">${redirect}</h3>`,
                                         icon: 'success',
@@ -13118,10 +13359,10 @@ class Puzzle {
                                     });
                                 }
                             } else if (rating_result.isDenied) {
-                                const redirect = `/expo/?ppid=${pu.puzzle_info.ppid}#report-a-problem`;
+                                const redirect = `${typeof lmiExpoUrl === 'function' ? lmiExpoUrl(pu.puzzle_info.ppid, 'report') : '/expo/?ppid=' + pu.puzzle_info.ppid + '#report-a-problem'}`;
                                 window.open(redirect, "_blank");
                             } else {
-                                const redirect = `Click <a href='/expo/?ppid=${pu.puzzle_info.ppid}#timing-replay'>here</a> to proceed to Expo Leaderboard`;
+                                const redirect = `Click <a href='${typeof lmiExpoUrl === 'function' ? lmiExpoUrl(pu.puzzle_info.ppid, 'times') : '/expo/?ppid=' + pu.puzzle_info.ppid + '#timing-replay'}'>here</a> to proceed to Expo Leaderboard`;
                                 Swal.fire({
                                     html: `<h3 class="info">${redirect}</h3>`,
                                     icon: 'success',
@@ -13209,7 +13450,7 @@ class Puzzle {
                                 if (rating_result.isConfirmed) {
                                     submit_ratings_feedback(rating_result.value, document.getElementById('swal-feedback-2').value);
                                     if (pu.puzzle_info.ppid) {
-                                        const redirect = `Click <a href='/expo/?ppid=${pu.puzzle_info.ppid}#timing-replay'>here</a> to proceed to Expo Leaderboard`;
+                                        const redirect = `Click <a href='${typeof lmiExpoUrl === 'function' ? lmiExpoUrl(pu.puzzle_info.ppid, 'times') : '/expo/?ppid=' + pu.puzzle_info.ppid + '#timing-replay'}'>here</a> to proceed to Expo Leaderboard`;
                                         Swal.fire({
                                             html: `<h3 class="info">${redirect}</h3>`,
                                             icon: 'success',
@@ -13217,10 +13458,10 @@ class Puzzle {
                                         });
                                     }
                                 } else if (rating_result.isDenied) {
-                                    const redirect = `/expo/?ppid=${pu.puzzle_info.ppid}#report-a-problem`;
+                                    const redirect = `${typeof lmiExpoUrl === 'function' ? lmiExpoUrl(pu.puzzle_info.ppid, 'report') : '/expo/?ppid=' + pu.puzzle_info.ppid + '#report-a-problem'}`;
                                     window.open(redirect, "_blank");
                                 } else {
-                                    const redirect = `Click <a href='/expo/?ppid=${pu.puzzle_info.ppid}#timing-replay'>here</a> to proceed to Expo Leaderboard`;
+                                    const redirect = `Click <a href='${typeof lmiExpoUrl === 'function' ? lmiExpoUrl(pu.puzzle_info.ppid, 'times') : '/expo/?ppid=' + pu.puzzle_info.ppid + '#timing-replay'}'>here</a> to proceed to Expo Leaderboard`;
                                     Swal.fire({
                                         html: `<h3 class="info">${redirect}</h3>`,
                                         icon: 'success',

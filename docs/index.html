@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="/lib/emoji-picker.css" type="text/css" />
     <!-- Local styles -->
     <script>
-        var ver = "3.0.8"; // Also defined in class_p.js
+        var ver = "3.0.8.4"; // Also defined in class_p.js (LMI: the 4th part only refreshes the 30-day cache after an LMI change)
         let style_sources = [
             "./css/light_theme.css",
             "./css/base-structure.css",
@@ -489,6 +489,7 @@
                                     <ul>
                                         <li id="li_linex"><span id="combisub_linex">Line or x</span></li>
                                         <li id="li_lineox"><span id="combisub_lineox">Line or OX</span></li>
+                                        <li id="li_linedir"><span id="combisub_linedir">Line or x&lt;&gt;</span></li>
                                         <li id="li_edgex"><span id="combisub_edgex">Edge x</span></li>
                                         <li id="li_edgexoi"><span id="combisub_edgexoi">Edge IO</span></li>
                                         <li id="li_yajilin"><span id="combisub_yajilin">Yajilin</span></li>
@@ -694,6 +695,27 @@
                         <span id="style_special" style="display:none;">
                             <input type="text" name="style_special" id="colorpicker_special" />
                         </span>
+                    </div>
+                    <div id="orientation_button" style="display:none;">
+                        <span>
+                            <label class="label_mode tooltip" id="style_txt_rot">Orientation:<span id="style_text_rot" class="tooltiptext">Choose one orientation</span></label>
+                        </span>
+                        <input type="radio" name="orientation_button" value="R" id="rot_R" checked="checked">
+                        <label for="rot_R" class="labelL" id="rot_R_lb">A</label>
+                        <input type="radio" name="orientation_button" value="UR" id="rot_UR">
+                        <label for="rot_UR" class="labelL" id="rot_UR_lb"><span class="rotate rotate_up_r">A</span></label>
+                        <input type="radio" name="orientation_button" value="U" id="rot_U">
+                        <label for="rot_U" class="labelL" id="rot_U_lb"><span class="rotate rotate_up">A</span></label>
+                        <input type="radio" name="orientation_button" value="UL" id="rot_UL">
+                        <label for="rot_UL" class="labelL" id="rot_UL_lb"><span class="rotate rotate_up_l">A</span></label>
+                        <input type="radio" name="orientation_button" value="L" id="rot_L">
+                        <label for="rot_L" class="labelL" id="rot_L_lb"><span class="rotate rotate_left">A</span></label>
+                        <input type="radio" name="orientation_button" value="DL" id="rot_DL">
+                        <label for="rot_DL" class="labelL" id="rot_DL_lb"><span class="rotate rotate_down_l">A</span></label>
+                        <input type="radio" name="orientation_button" value="D" id="rot_D">
+                        <label for="rot_D" class="labelL" id="rot_D_lb"><span class="rotate rotate_down">A</span></label>
+                        <input type="radio" name="orientation_button" value="DR" id="rot_DR">
+                        <label for="rot_DR" class="labelL" id="rot_DR_lb"><span class="rotate rotate_down_r">A</span></label>
                     </div>
                 </div>
             </div>
@@ -993,6 +1015,7 @@
     </div>
     <div id="modal-save" class="modal">
         <div id="modal-save-content">
+            <button type="button" id="closeBtn_save4" aria-label="Close">&times;</button>
             <h3 class="modal-header" id="sharetitle">Submit to LMI Expo</h3>
             <div id="modal-save-info">
                 <label class="label_nb" id="isitsudoku_lb">*What is it?</label>
@@ -1078,13 +1101,13 @@
             </div>
             <div class="nb_button">
                 <input type="button" id="preview_portal" value="Preview" />
+                <input type="button" id="schedule_portal" value="Schedule" />
                 <input type="button" id="submit_portal" value="Submit" />
-                <input type="button" id="submit_portal_ex" value="Submit as Example" />
                 <input type="button" id="closeBtn_save1" value="Copy" style="display:none;" />
                 <input type="button" id="closeBtn_save2" value="Download" style="display:none;" />
                 <input type="button" id="closeBtn_save6" value="URL_short" onclick="shorturl_tab();" style="display:none;" />
-                <input type="button" id="closeBtn_save4" value="Close" />
             </div>
+            <div class="nb_example"><button type="button" id="submit_portal_ex">Submit as an example instead</button></div>
         </div>
     </div>
     <div id="modal-save-tag" class="modal">
@@ -1132,6 +1155,14 @@
                             </td>
                             <td class="solcheck_show_or">
                                 <input type="checkbox" name="solution_or" id="sol_or_number" class="solcheck_or">
+                            </td>
+                        </tr>
+                        <tr class="solcheck_show_and">
+                            <td>
+                                <span><label id="sol_numbernormal_lb">Number - Normal only, L, M, S ignored <br> Sudoku - Normal only, Centre, Corner ignored:</label></span>
+                            </td>
+                            <td>
+                                <input type="checkbox" name="solution" id="sol_numbernormal" class="solcheck">
                             </td>
                         </tr>
                         <tr class="solcheck_show_and">

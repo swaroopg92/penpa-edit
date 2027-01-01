@@ -1173,6 +1173,17 @@ function submit_ratings_feedback(ratings, message) {
     fetch(request);
 }
 
+// Live replay only if within time limit and there is timestamp data (also decides the dropdown's first option)
+function live_replay_available() {
+    var redo_len = pu[pu.mode.qa]["command_redo"].__a.length;
+    var undo_len = pu[pu.mode.qa]["command_undo"].__a.length;
+    let cutoff = (pu.puzzle_info.replayCutOff + 300) * 1000; // 5 min buffer
+    // seconds is the replayed solve's time in seconds; cutoff is in milliseconds (LMI, 2026-12-20)
+    return (parseFloat(pu.puzzle_info.seconds) * 1000 <= cutoff) &&
+        ((redo_len > 0 && typeof pu[pu.mode.qa]["command_redo"].__a[redo_len - 1][5] != "undefined") ||
+            (undo_len > 0 && typeof pu[pu.mode.qa]["command_undo"].__a[undo_len - 1][5] != "undefined"));
+}
+
 function replay_choice() {
     if (document.getElementById("replay_choice").value == "2") {
 
@@ -1186,11 +1197,7 @@ function replay_choice() {
         var redo_len = pu[pu.mode.qa]["command_redo"].__a.length;
         var undo_len = pu[pu.mode.qa]["command_undo"].__a.length;
 
-        // Live replay only if within time limit and there is timestamp data
-        let cutoff = (pu.puzzle_info.replayCutOff + 300) * 1000; // 5 min buffer
-        if ((parseInt(pu.puzzle_info.seconds) <= cutoff) &&
-            ((redo_len > 0 && typeof pu[pu.mode.qa]["command_redo"].__a[redo_len - 1][5] != "undefined") ||
-                (undo_len > 0 && typeof pu[pu.mode.qa]["command_undo"].__a[undo_len - 1][5] != "undefined"))) {
+        if (live_replay_available()) {
 
             // hide forward, backward and speed buttons
             document.getElementById("replay_forward").style.display = "none";
@@ -2097,12 +2104,27 @@ function preview_portal() {
     submit_portal(true);
 }
 
+// LMI (2026-12-28): asks first; an example is kept off the Expo list and was easy to submit by mistake
 function submit_portal_ex() {
-    submit_portal(false, true);
+    Swal.fire({
+        icon: 'question',
+        title: 'Submit as an example?',
+        html: 'An example is not listed on the Expo.',
+        showCancelButton: true,
+        confirmButtonText: 'Submit as example',
+        cancelButtonText: 'Cancel'
+    }).then(function(result) {
+        if (result.isConfirmed) submit_portal(false, true);
+    });
 }
 
-function submit_portal(isPreview, isExample) {
-    var entries_flag = validate_entries(isPreview, isExample);
+// LMI (2026-12-28): saved as a preview, then Your puzzles on the Expo to pick the time
+function schedule_portal() {
+    submit_portal(true, false, true);
+}
+
+function submit_portal(isPreview, isExample, isSchedule) {
+    var entries_flag = validate_entries(isPreview, isExample, isSchedule);
 
     if (typeof entries_flag !== "undefined" &&
         typeof entries_flag !== "boolean") {
@@ -2131,6 +2153,7 @@ function submit_portal(isPreview, isExample) {
                     solveLink: solve_link,
                     isPreview: isPreview,
                     isExample: isExample,
+                    schedule: !!isSchedule,
                     exampleLink: document.getElementById("saveinfoex").value,
                     isSudoku: document.getElementById("nb_issudoku").checked,
                     editLink: edit_link,
@@ -2165,6 +2188,10 @@ function submit_portal(isPreview, isExample) {
                 })
                 .then(function(response) {
                     if (response.success) {
+                        if (isSchedule) {
+                            window.location = response.expoLink;
+                            return;
+                        }
                         if (response.previewId) {
                             pu.puzzle_info = pu.puzzle_info || {};
                             pu.puzzle_info.ppid = response.previewId;
@@ -2221,7 +2248,7 @@ function expoError(error) {
     })
 }
 
-function validate_entries(isPreview, isExample) {
+function validate_entries(isPreview, isExample, isSchedule) {
     // Validate "What is it" is selected
     if (!document.getElementById("nb_issudoku").checked && !document.getElementById("nb_ispuzzle").checked) {
         expoError({ html: 'Select if its a Sudoku or Puzzle' });
@@ -2290,7 +2317,7 @@ function validate_entries(isPreview, isExample) {
                     document.getElementById("modal-save").style.display = 'none';
                 } else {
                     pu.ignore_start_mode = true;
-                    submit_portal(isPreview, isExample);
+                    submit_portal(isPreview, isExample, isSchedule);
                 }
             });
         } else {
@@ -2622,7 +2649,7 @@ function load2(paramArray, type, origurl) {
             document.getElementById("savetext").style.display = 'none';
         }
         if (pu.puzzle_info.ppid) {
-            document.getElementById("puzzlesourcelink").href = `/expo/?ppid=${pu.puzzle_info.ppid}`;
+            document.getElementById("puzzlesourcelink").href = lmiExpoUrl(pu.puzzle_info.ppid, '');
             document.getElementById("puzzlesource").innerHTML = "Back to Expo";
         }
         if (pu.puzzle_info.title) {
@@ -3022,7 +3049,7 @@ function load2(paramArray, type, origurl) {
                 if (document.getElementById("saveinfosource").value) {
                     document.getElementById("answer_key").innerHTML = "*Note the Solution Code, go back to <a href=" + document.getElementById("saveinfosource").value + " target=\"_blank\">Source</a> and enter in the Submissions Box*";
                 } else if (pu.puzzle_info && pu.puzzle_info.lmimode !== "daily") {
-                    document.getElementById("answer_key").innerHTML = "*Note the Solution Code, go back to Contest Page and enter in the Submissions Box*";
+                    document.getElementById("answer_key").innerHTML = "Enter the answer key in the boxes below and click Submit.";
                 }
             }
         } else {
@@ -3213,9 +3240,12 @@ function load2(paramArray, type, origurl) {
         document.getElementById("buttons").style.display = "none";
 
         let contestinfo = document.getElementById("contestinfo");
+        // Live Replay first and chosen when this solve has one (LMI, 2026-12-20); Play starts it
+        let live_first = live_replay_available();
+        let solve_path_option = `<option value=1${live_first ? '' : ' selected="selected"'}>Solve Path</option>`;
+        let live_replay_option = `<option value=2${live_first ? ' selected="selected"' : ''}>Live Replay</option>`;
         let contents_choice = `<select name ="replay_choice" id ="replay_choice" class="replay">` +
-            `<option value=1 selected="selected">Solve Path</option>` +
-            `<option value=2>Live Replay</option>` +
+            (live_first ? live_replay_option + solve_path_option : solve_path_option + live_replay_option) +
             `</select>`;
         let contents_download = `<button id="replay_download_btn" class="replay"><i id="replay_download" class="fa fa-download replay""></i></button>`;
         let contents_play = `<div><button id="replay_play_btn" class="replay"><i id="replay_play" class="fa fa-play replay""></i></button>`;
@@ -3250,6 +3280,12 @@ function load2(paramArray, type, origurl) {
         // Hide pause button
         document.getElementById("replay_pause").style.display = "none";
         document.getElementById("replay_pause_btn").style.display = "none";
+        // Live Replay has no step or download buttons (as replay_choice hides them)
+        if (live_first) {
+            ["replay_forward", "replay_backward", "replay_forward_btn", "replay_backward_btn", "replay_download_btn"].forEach(function(id) {
+                document.getElementById(id).style.display = "none";
+            });
+        }
 
         // Disable timer buttons
         sw_timer.reset();
@@ -5775,4 +5811,14 @@ function decrypt_data(puzdata) {
 function hide_element_by_id(s) {
     let element = document.getElementById(s);
     element.parentElement.style.contentVisibility = 'hidden';
+}
+
+// LMI (2026-11-08): where Penpa's links back to the Expo go. Players who opened the puzzle from the new puzzle page
+// (/puzzleexpo/, which sets sessionStorage.lmiPx) go back there; everyone else to the old page, exactly as before.
+// Only the addresses change, nothing on screen. Remove once /expo/?ppid= redirects to /puzzleexpo/.
+function lmiExpoUrl(ppid, part) {
+    var px = false;
+    try { px = sessionStorage.getItem('lmiPx') === '1'; } catch (e) { }
+    if (px) return '/puzzleexpo/' + encodeURIComponent(ppid) + (part === 'times' ? '#times' : part === 'report' ? '#report' : '');
+    return '/expo/?ppid=' + ppid + (part === 'times' ? '#timing-replay' : part === 'report' ? '#report-a-problem' : '');
 }

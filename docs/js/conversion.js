@@ -3,6 +3,7 @@
 const answercheck_opt_conversion = {
     "surface": "shading",
     "number": "number",
+    "numbernormal": "number",
     "loopline": "cell loop",
     "ignoreloopline": "cell loop",
     "loopedge": "edge loop",

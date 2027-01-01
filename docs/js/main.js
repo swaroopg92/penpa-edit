@@ -72,7 +72,7 @@ onload = function() {
     document.addEventListener("keyup", onKeyUp, { passive: false });
 
     let restrict_grids = ["square", "sudoku", "kakuro"];
-    let restrict_modes = ["line", "linex", "lineox", "yajilin", "rassisillai"];
+    let restrict_modes = ["line", "linex", "linedir", "lineox", "yajilin", "rassisillai"];
 
     function restrict_mouse(num) {
         let current_mode = pu.mode[pu.mode.qa].edit_mode;
@@ -116,10 +116,12 @@ onload = function() {
                 if (event.button === 2) { // right click
                     pu.mouse_mode = "down_right";
                     pu.mouse_click = 2;
+                    pu.mouse_click_last = 2;
                     pu.mouseevent(x, y, num, isCtrlKeyHeld(e));
                 } else { // Left click or tap
                     pu.mouse_mode = "down_left";
                     pu.mouse_click = 0;
+                    pu.mouse_click_last = 1;
                     pu.mouseevent(x, y, num, isCtrlKeyHeld(e));
                 }
             }
@@ -1219,6 +1221,10 @@ onload = function() {
                 e.preventDefault();
                 preview_portal();
                 break;
+            case "schedule_portal":
+                e.preventDefault();
+                schedule_portal();
+                break;
             case "closeBtn_save1":
                 savetext_copy();
                 e.preventDefault();
@@ -1917,6 +1923,12 @@ onload = function() {
         // Style mode
         if (e.target.id.slice(0, 3) === "st_") {
             pu.stylemode_check(e.target.id.slice(0, -3));
+            e.preventDefault();
+        }
+        // Number orientation
+        let orientation_target = e.target.classList && e.target.classList.contains("rotate") ? e.target.parentElement : e.target;
+        if (orientation_target.id && orientation_target.id.slice(0, 4) === "rot_") {
+            pu.set_orientation(orientation_target.id.slice(4, -3));
             e.preventDefault();
         }
         // Combination mode
